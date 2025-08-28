@@ -94,7 +94,7 @@ Program
 <!--
 The x/tools/go/ssa package has a hierarchical structure.
 Programs contain Packages, which contain Functions.
-Functions are made up of BasicBlocks - sequences of instructions without branches.
+Functions are made up of BasicBlocks, which are sequences of instructions without branches.
 Each Instruction operates on Values as operands.
 -->
 
@@ -173,6 +173,8 @@ This way, we can catch the problem before deployment.
 
 ---
 
+<!-- {"freeze": true} -->
+
 # Treating CFG as a Directed Graph
 
 * Visualize the CFG as a simple directed graph
@@ -199,9 +201,6 @@ This approach lets us catch leaks before runtime.
 * Check if start (red) can reach end (blue)
 * If reachable → potential session leak
 
-> Algorithm by Yuya Watanabe.
-
-
 <!--
 Checking all paths from red to blue can be complex and expensive.
 So we use a different approach.
@@ -225,13 +224,10 @@ This approach is much simpler and more efficient.
 * Catches bugs before deployment
 
 <!--
-In conclusion, SSA form gives us powerful tools for static analysis.
-The Control Flow Graph makes it easy to understand and analyze program flow.
-By applying simple graph algorithms, we can solve complex analysis problems.
-Zagane's algorithm works for cases where you need to do X after Y happens.
-But it can also work in reverse, for cases where you need to do X before Y happens.
-Tools like Zagane show how SSA can help us catch bugs before they reach production.
-I hope this gives you ideas for building your own static analysis tools.
+SSA gives us powerful tools for static analysis.
+Control Flow Graphs help analyze program flow.
+Zagane's algorithm works for "do X after Y" and "do X before Y" cases.
+This helps catch bugs before production.
 Thank you for listening.
 -->
 

@@ -1,0 +1,69 @@
+-- p.1 --
+Hello, Gophers.
+I'm Takuya Ueda.
+I work for Newmo in Tokyo, Japan.
+I'm also a Google Developers Expert in the Go category.
+
+My talk title is "Go Static Analysis with the Single Static Assignment".
+
+-- p.2 --
+Thanks to the go and x/tools/go packages, we can easily develop tools for your own codebase.
+The x/go/analysis package provides an ecosystem for developing static analysis tools that are run by go vet.
+But sometimes we need more powerful analysis techniques.
+Today, I'll introduce SSA form, which helps us perform deeper static analysis.
+
+-- p.3 --
+Single Static Assignment, or SSA, is a form where each variable is assigned exactly once.
+This technique is used in the Go compiler, gc, for optimizations.
+SSA is also valuable for static analysis tools.
+The golang.org/x/tools/go/ssa package provides SSA functionality for static analysis.
+Note that this implementation is different from the one used internally in gc.
+
+-- p.4 --
+The x/tools/go/ssa package has a hierarchical structure.
+Programs contain Packages, which contain Functions.
+Functions are made up of BasicBlocks, which are sequences of instructions without branches.
+Each Instruction operates on Values as operands.
+
+-- p.5 --
+When we convert Go code to SSA form, we get a Control Flow Graph.
+The graph shows how basic blocks connect to each other.
+We can see the program's control flow clearly.
+This helps us analyze the code statically.
+Next, let me show you a concrete example of using SSA for static analysis.
+
+-- p.6 --
+Cloud Spanner is a powerful distributed database, but you need to be careful when using the Go SDK.
+By default, if the session count goes over 400, your application will block.
+You might see logs about high session count at runtime, but that's too late after deployment.
+This code example shows a session leak because no Stop method is called.
+The fix is simple. Just add defer iter.Stop() after creating the iterator.
+Zagane, a tool I developed, uses SSA analysis to detect these missing calls statically.
+This way, we can catch the problem before deployment.
+
+-- p.7 --
+Now let me explain how Zagane detects session leaks using SSA.
+We treat the CFG as a directed graph and color the nodes.
+Red nodes are where iterators are created.
+Blue nodes are where functions exit.
+Green nodes are where Stop or Do methods are called.
+Then we check all possible paths from red to blue.
+If there's any path that doesn't go through a green node, we've found a potential session leak.
+This approach lets us catch leaks before runtime.
+
+-- p.8 --
+Checking all paths from red to blue can be complex and expensive.
+So we use a different approach.
+Instead of listing all paths, we remove the green nodes from the graph.
+Green nodes are where Stop or Do is called.
+Then we check if there's still a path from red to blue.
+If there is, it means there's a way to execute without calling Stop or Do.
+That's a session leak.
+This approach is much simpler and more efficient.
+
+-- p.9 --
+SSA gives us powerful tools for static analysis.
+Control Flow Graphs help analyze program flow.
+Zagane's algorithm works for "do X after Y" and "do X before Y" cases.
+This helps catch bugs before production.
+Thank you for listening.
