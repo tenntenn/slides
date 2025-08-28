@@ -1,0 +1,10 @@
+# Vim swap files
+*.swp
+*.swo
+*~
+
+# Vim session files
+Session.vim
+
+# Vim temporary files
+.netrwhist

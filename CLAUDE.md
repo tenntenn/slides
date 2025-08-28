@@ -1,0 +1,4 @@
+- This project manages slides in Markdown format.
+- Uses k1Low/deck for slide generation.
+- Slide breaks are marked with ---.
+- Speaker notes are enclosed in <!-- --> at the end of each page.
